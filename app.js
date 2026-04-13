@@ -1,0 +1,33 @@
+
+const levels = [
+  {id:1,title:"Palacio episcopal",subtitle:"Nivel 1 · 3x3",size:3,image:"assets/palacio.jpg",description:"Una obra que muestra el diálogo entre geometría, volumen y monumentalidad."},
+  {id:2,title:"Diseños estructurales",subtitle:"Nivel 2 · 3x3",size:3,image:"assets/disenos.jpg",description:"Bocetos y ensayos visuales para comprender la lógica constructiva de Gaudí."},
+  {id:3,title:"Modelo de plomadas",subtitle:"Nivel 3 · 4x4",size:4,image:"assets/plomadas.jpg",description:"Una forma experimental de estudiar el equilibrio y las estructuras catenarias."},
+  {id:4,title:"Naturaleza en la arquitectura",subtitle:"Nivel 4 · 4x4",size:4,image:"assets/naturaleza.jpeg",description:"Gaudí tomó formas del mundo natural para convertirlas en arquitectura."},
+  {id:5,title:"Trencadís",subtitle:"Nivel 5 · 5x5",size:5,image:"assets/trencadis.jpg",description:"Color, fragmento y mosaico como parte esencial de su lenguaje artístico."}
+];
+const screens={home:document.getElementById("homeScreen"),levels:document.getElementById("levelScreen"),game:document.getElementById("gameScreen"),win:document.getElementById("winScreen")};
+const startBtn=document.getElementById("startBtn"),backToHomeBtn=document.getElementById("backToHomeBtn"),levelGrid=document.getElementById("levelGrid"),puzzleBoard=document.getElementById("puzzleBoard"),levelTitle=document.getElementById("levelTitle"),levelMeta=document.getElementById("levelMeta"),timeValue=document.getElementById("timeValue"),movesValue=document.getElementById("movesValue"),restartBtn=document.getElementById("restartBtn"),menuBtn=document.getElementById("menuBtn"),winTitle=document.getElementById("winTitle"),finalTime=document.getElementById("finalTime"),finalMoves=document.getElementById("finalMoves"),nextBtn=document.getElementById("nextBtn"),winMenuBtn=document.getElementById("winMenuBtn");
+let currentLevelIndex=0,board=[],emptyIndex=0,moves=0,timerSeconds=0,timerId=null,gameActive=false;
+function showScreen(name){Object.values(screens).forEach(el=>el.classList.remove("active"));screens[name].classList.add("active")}
+function formatTime(totalSeconds){const min=String(Math.floor(totalSeconds/60)).padStart(2,"0");const sec=String(totalSeconds%60).padStart(2,"0");return `${min}:${sec}`}
+function renderLevelCards(){levelGrid.innerHTML="";levels.forEach((level,index)=>{const card=document.createElement("article");card.className="level-card";card.innerHTML=`<img class="level-thumb" src="${level.image}" alt="${level.title}"><div class="level-info"><span class="level-tag">${level.subtitle}</span><div class="level-title">${level.title}</div><div class="level-desc">${level.description}</div><button class="primary-btn level-play">Jugar</button></div>`;card.querySelector(".level-play").addEventListener("click",()=>startLevel(index));levelGrid.appendChild(card);})}
+function isSolvable(arr,size){const flat=arr.filter(n=>n!==0);let inversions=0;for(let i=0;i<flat.length;i++){for(let j=i+1;j<flat.length;j++){if(flat[i]>flat[j]) inversions++}}if(size%2===1) return inversions%2===0;const emptyRowFromBottom=size-Math.floor(arr.indexOf(0)/size);return (emptyRowFromBottom%2===0)?inversions%2===1:inversions%2===0}
+function isSolved(arr=board){for(let i=0;i<arr.length-1;i++){if(arr[i]!==i+1) return false}return arr[arr.length-1]===0}
+function shuffledBoard(size){const total=size*size;const solved=Array.from({length:total},(_,i)=>(i+1)%total);let shuffled=solved.slice();do{for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}}while(!isSolvable(shuffled,size)||isSolved(shuffled));return shuffled}
+function neighbors(index,size){const row=Math.floor(index/size),col=index%size,result=[];if(row>0) result.push(index-size);if(row<size-1) result.push(index+size);if(col>0) result.push(index-1);if(col<size-1) result.push(index+1);return result}
+function createTile(value,size,image){const tile=document.createElement("button");tile.className="tile";if(value===0){tile.classList.add("empty");tile.setAttribute("aria-label","Espacio vacío");return tile}const position=value-1,row=Math.floor(position/size),col=position%size;tile.style.backgroundImage=`url("${image}")`;tile.style.backgroundSize=`${size*100}% ${size*100}%`;tile.style.backgroundPosition=`${(col/(size-1||1))*100}% ${(row/(size-1||1))*100}%`;tile.setAttribute("aria-label",`Pieza ${value}`);return tile}
+function renderBoard(){const level=levels[currentLevelIndex],size=level.size;puzzleBoard.innerHTML="";puzzleBoard.style.gridTemplateColumns=`repeat(${size}, 1fr)`;board.forEach((value,index)=>{const tile=createTile(value,size,level.image);if(value!==0&&neighbors(emptyIndex,size).includes(index)){tile.classList.add("movable");tile.addEventListener("click",()=>moveTile(index))}puzzleBoard.appendChild(tile)})}
+function moveTile(index){if(!gameActive) return;const size=levels[currentLevelIndex].size;if(!neighbors(emptyIndex,size).includes(index)) return;[board[index],board[emptyIndex]]=[board[emptyIndex],board[index]];emptyIndex=index;moves++;movesValue.textContent=String(moves);renderBoard();if(isSolved()) finishLevel()}
+function startTimer(){stopTimer();timerId=setInterval(()=>{timerSeconds++;timeValue.textContent=formatTime(timerSeconds)},1000)}
+function stopTimer(){if(timerId) clearInterval(timerId);timerId=null}
+function startLevel(index){currentLevelIndex=index;const level=levels[index];levelTitle.textContent=level.title;levelMeta.textContent=level.subtitle;moves=0;timerSeconds=0;movesValue.textContent="0";timeValue.textContent="00:00";board=shuffledBoard(level.size);emptyIndex=board.indexOf(0);gameActive=true;renderBoard();showScreen("game");startTimer()}
+function finishLevel(){gameActive=false;stopTimer();const level=levels[currentLevelIndex];winTitle.textContent=level.title;finalTime.textContent=formatTime(timerSeconds);finalMoves.textContent=String(moves);showScreen("win")}
+startBtn.addEventListener("click",()=>showScreen("levels"));
+backToHomeBtn.addEventListener("click",()=>showScreen("home"));
+restartBtn.addEventListener("click",()=>startLevel(currentLevelIndex));
+menuBtn.addEventListener("click",()=>{stopTimer();gameActive=false;showScreen("levels")});
+nextBtn.addEventListener("click",()=>{const nextIndex=currentLevelIndex+1;if(nextIndex<levels.length) startLevel(nextIndex);else showScreen("levels")});
+winMenuBtn.addEventListener("click",()=>showScreen("levels"));
+renderLevelCards();showScreen("home");
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}))}

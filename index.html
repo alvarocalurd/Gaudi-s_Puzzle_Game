@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Descubriendo a Gaudí</title>
+  <meta name="description" content="Juego de puzles deslizantes para descubrir la obra y el legado de Antoni Gaudí.">
+  <meta name="theme-color" content="#4b2e2a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/portada_san_ignacio.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <section id="homeScreen" class="screen active">
+      <div class="hero-card">
+        <img class="hero-logo" src="assets/portada_san_ignacio.png" alt="Colegio San Ignacio">
+        <div class="hero-content">
+          <p class="eyebrow">Juego interactivo</p>
+          <h1>Descubriendo a Gaudí</h1>
+          <p class="description">
+            Un puzle deslizante para conocer mejor la arquitectura, las ideas y el legado de Antoni Gaudí.
+            El objetivo del juego es observar, reconstruir y aprender a través de imágenes clave de su universo creativo.
+          </p>
+          <button id="startBtn" class="primary-btn">Comenzar</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="levelScreen" class="screen">
+      <header class="section-header">
+        <div>
+          <p class="eyebrow">Selecciona un nivel</p>
+          <h2>Menú de niveles</h2>
+        </div>
+        <button id="backToHomeBtn" class="ghost-btn">Portada</button>
+      </header>
+      <div id="levelGrid" class="level-grid"></div>
+    </section>
+
+    <section id="gameScreen" class="screen">
+      <header class="section-header game-header">
+        <div>
+          <p id="levelMeta" class="eyebrow"></p>
+          <h2 id="levelTitle"></h2>
+        </div>
+        <div class="header-actions">
+          <button id="restartBtn" class="ghost-btn">Reiniciar</button>
+          <button id="menuBtn" class="ghost-btn">Menú</button>
+        </div>
+      </header>
+
+      <section class="stats-panel">
+        <div class="stat-box">
+          <span class="stat-label">Tiempo</span>
+          <strong id="timeValue">00:00</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Movimientos</span>
+          <strong id="movesValue">0</strong>
+        </div>
+      </section>
+
+      <main class="board-wrap">
+        <div id="puzzleBoard" class="board" aria-label="Puzle deslizante"></div>
+      </main>
+    </section>
+
+    <section id="winScreen" class="screen">
+      <div class="modal-card">
+        <p class="eyebrow">Nivel completado</p>
+        <h2 id="winTitle"></h2>
+        <p class="description">Has reconstruido la imagen correctamente.</p>
+        <div class="win-stats">
+          <div class="stat-box">
+            <span class="stat-label">Tiempo</span>
+            <strong id="finalTime">00:00</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Movimientos</span>
+            <strong id="finalMoves">0</strong>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="nextBtn" class="primary-btn">Siguiente nivel</button>
+          <button id="winMenuBtn" class="ghost-btn">Volver al menú</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
